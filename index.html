@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistik Pertandingan Sepakbola</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Libraries for Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Chart.js for advanced statistics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --home-color: #0d6efd;
+            --away-color: #dc3545;
+            --bar-height: 30px;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background-color: var(--dark-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--secondary-color);
+            font-weight: 500;
+            border: none;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            background-color: transparent;
+            border-bottom: 3px solid var(--primary-color);
+        }
+        
+        .nav-tabs .nav-link:hover {
+            border-bottom: 3px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,.05);
+            margin-bottom: 20px;
+            border: none;
+        }
+        
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            font-weight: 600;
+        }
+        
+        .home-card .card-header {
+            background-color: var(--home-color);
+        }
+        
+        .away-card .card-header {
+            background-color: var(--away-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+        
+        .page-container {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .page-container.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .match-timer {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background-color: var(--dark-color);
+            color: white;
+            border-radius: 10px;
+        }
+        
+        .stat-counter {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .stat-counter-label {
+            font-weight: 500;
+            flex: 1;
+        }
+        
+        .stat-counter-controls {
+            display: flex;
+            align-items: center;
+        }
+        
+        .stat-counter-value {
+            width: 50px;
+            text-align: center;
+            font-weight: bold;
+            margin: 0 10px;
+        }
+        
+        .btn-counter {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .team-column-header {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px 10px 0 0;
+            font-weight: 600;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+        
+        .home-column .team-column-header {
+            background-color: var(--home-color);
+        }
+        
+        .away-column .team-column-header {
+            background-color: var(--away-color);
+        }
+        
+        .team-column-content {
+            background-color: white;
+            border-radius: 0 0 10px 10px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,.05);
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        
+        .score-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .score-value {
+            font-size: 3rem;
+            font-weight: bold;
+            width: 60px;
+            text-align: center;
+        }
+        
+        .score-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .team-name-input {
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 15px;
+            border: none;
+            background-color: #f8f9fa;
+            padding: 8px;
+            border-radius: 8px;
+        }
+        
+        .team-name-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
+        }
+        
+        .possession-calculator {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .possession-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .possession-team {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .possession-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        .possession-bar-container {
+            flex: 2;
+            height: 20px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            margin: 0 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .possession-bar-home {
+            position: absolute;
+            height: 100%;
+            background-color: var(--home-color);
+            left: 0;
+            transition: width 0.3s ease;
+        }
+        
+        .possession-bar-away {
+            position: absolute;
+            height: 100%;
+            background-color: var(--away-color);
+            right: 0;
+            transition: width 0.3s ease;
+        }
+        
+        .possession-timers {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        
+        .possession-timer {
+            text-align: center;
+            flex: 1;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,.05);
+        }
+        
+        .possession-timer-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .possession-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .possession-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .possession-btn.active {
+            background-color: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+        
+        .possession-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .two-column-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .column {
+            flex: 1;
+        }
+        
+        /* Statistik Pertandingan Profesional */
+        .match-stats-container {
+            background: white;
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        
+        .stats-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .stats-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .stats-header .teams {
+            font-size: 1.1rem;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+        
+        .stats-category {
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .stats-category:last-child {
+            border-bottom: none;
+        }
+        
+        .category-header {
+            background-color: #f8f9fa;
+            padding: 12px 20px;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .category-header i {
+            color: var(--primary-color);
+        }
+        
+        .stat-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f1f3f4;
+            display: flex;
+            align-items: center;
+            min-height: 60px;
+        }
+        
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+        
+        .stat-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .stat-label {
+            flex: 0 0 180px;
+            font-weight: 500;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+        
+        .stat-bar-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            position: relative;
+            height: var(--bar-height);
+            margin: 0 15px;
+        }
+        
+        .stat-bar-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background-color: #e9ecef;
+            border-radius: 15px;
+        }
+        
+        .stat-bar-home {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--home-color) 0%, #4dabf7 100%);
+            border-radius: 15px 0 0 15px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+        }
+        
+        .stat-bar-away {
+            position: absolute;
+            top: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b 0%, var(--away-color) 100%);
+            border-radius: 0 15px 15px 0;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding-left: 10px;
+        }
+        
+        .stat-value-home {
+            flex: 0 0 60px;
+            text-align: right;
+            font-weight: 700;
+            color: var(--home-color);
+            font-size: 1rem;
+        }
+        
+        .stat-value-away {
+            flex: 0 0 60px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--away-color);
+            font-size: 1rem;
+        }
+        
+        .stat-bar-text {
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        /* Advanced Stats Chart */
+        .advanced-stats-chart {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        /* Performance Summary */
+        .performance-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 25px;
+            color: white;
+            margin-bottom: 25px;
+        }
+        
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .performance-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .performance-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .performance-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .match-finished-container {
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .match-finished-btn {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.2);
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .export-btn {
+            padding: 12px 25px;
+            font-weight: 600;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Special styling for xG display */
+        .xg-display {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        /* Shot type selector for xG calculation */
+        .shot-type-selector {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+        }
+        
+        .shot-type-btn {
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            border-radius: 4px;
+            background-color: #e9ecef;
+            border: 1px solid #dee2e6;
+        }
+        
+        .shot-type-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        @media (max-width: 768px) {
+            .two-column-container {
+                flex-direction: column;
+            }
+            
+            .stat-label {
+                flex: 0 0 120px;
+                font-size: 0.8rem;
+            }
+            
+            .stat-value-home,
+            .stat-value-away {
+                flex: 0 0 45px;
+                font-size: 0.9rem;
+            }
+            
+            .stat-bar-text {
+                font-size: 0.75rem;
+            }
+            
+            .performance-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+            
+            .export-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-futbage"></i> Statistik Pertandingan Sepakbola
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-tabs mb-4" id="mainTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="setup-tab" data-bs-toggle="tab" data-bs-target="#setup" type="button" role="tab">
+                    <i class="bi bi-gear-fill"></i> Setup Pertandingan
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="live-tab" data-bs-toggle="tab" data-bs-target="#live" type="button" role="tab">
+                    <i class="bi bi-calculator-fill"></i> Live Match
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="stats-tab" data-bs-toggle="tab" data-bs-target="#stats" type="button" role="tab">
+                    <i class="bi bi-bar-chart-fill"></i> Statistik & Export
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="mainTabContent">
+            <!-- Page 1: Setup Pertandingan -->
+            <div class="tab-pane fade show active" id="setup" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-8 mx-auto">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4 class="mb-0"><i class="bi bi-gear-fill"></i> Setup Pertandingan</h4>
+                            </div>
+                            <div class="card-body">
+                                <form id="setupForm">
+                                    <!-- Detail Pertandingan -->
+                                    <div class="mb-4">
+                                        <h5 class="text-primary mb-3">Detail Pertandingan</h5>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label for="competition" class="form-label">Nama Kompetisi</label>
+                                                <input type="text" class="form-control" id="competition" placeholder="Liga 1" required>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label for="venue" class="form-label">Venue Pertandingan</label>
+                                                <input type="text" class="form-control" id="venue" placeholder="Stadion Gelora Bung Karno" required>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label for="matchDate" class="form-label">Tanggal Pertandingan</label>
+                                                <input type="date" class="form-control" id="matchDate" required>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label for="kickOffTime" class="form-label">Waktu Kick Off</label>
+                                                <input type="time" class="form-control" id="kickOffTime" required>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Detail Tim -->
+                                    <div class="mb-4">
+                                        <h5 class="text-primary mb-3">Detail Tim</h5>
+                                        <div class="row">
+                                            <div class="col-md-5 mb-3">
+                                                <label for="homeTeam" class="form-label">Tim Home</label>
+                                                <input type="text" class="form-control" id="homeTeam" placeholder="Nama Tim Home" required>
+                                            </div>
+                                            <div class="col-md-2 mb-3 text-center">
+                                                <label class="form-label">VS</label>
+                                                <div class="mt-2">
+                                                    <span class="badge bg-secondary fs-6">VS</span>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-5 mb-3">
+                                                <label for="awayTeam" class="form-label">Tim Away</label>
+                                                <input type="text" class="form-control" id="awayTeam" placeholder="Nama Tim Away" required>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary btn-lg">
+                                            <i class="bi bi-check-circle-fill"></i> Mulai Pertandingan
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 2: Live Match Calculator -->
+            <div class="tab-pane fade" id="live" role="tabpanel">
+                <!-- Match Info Header -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <h6>Kompetisi</h6>
+                                <p class="mb-0 fw-bold" id="liveCompetition">-</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h6>Tanggal</h6>
+                                <p class="mb-0 fw-bold" id="liveDate">-</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h6>Waktu</h6>
+                                <p class="mb-0 fw-bold" id="liveTime">-</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h6>Venue</h6>
+                                <p class="mb-0 fw-bold" id="liveVenue">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Match Timer -->
+                <div class="match-timer" id="matchTimer">00:00</div>
+
+                <!-- Live Match Controls -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-center gap-3">
+                            <button class="btn btn-success" id="startTimerBtn">
+                                <i class="bi bi-play-fill"></i> Start Timer
+                            </button>
+                            <button class="btn btn-warning" id="pauseTimerBtn" disabled>
+                                <i class="bi bi-pause-fill"></i> Pause Timer
+                            </button>
+                            <button class="btn btn-danger" id="resetTimerBtn">
+                                <i class="bi bi-arrow-clockwise"></i> Reset Timer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ball Possession Calculator -->
+                <div class="card mb-3">
+                    <div class="card-header">Ball Possession Calculator</div>
+                    <div class="card-body">
+                        <div class="possession-calculator">
+                            <div class="possession-display">
+                                <div class="possession-team">
+                                    <div id="homeTeamName">Tim Home</div>
+                                    <div class="possession-value" id="homePossessionValueDisplay">50%</div>
+                                </div>
+                                <div class="possession-bar-container">
+                                    <div class="possession-bar-home" id="homePossessionBar" style="width: 50%"></div>
+                                    <div class="possession-bar-away" id="awayPossessionBar" style="width: 50%"></div>
+                                </div>
+                                <div class="possession-team">
+                                    <div id="awayTeamName">Tim Away</div>
+                                    <div class="possession-value" id="awayPossessionValueDisplay">50%</div>
+                                </div>
+                            </div>
+                            
+                            <div class="possession-timers">
+                                <div class="possession-timer">
+                                    <div class="possession-timer-value" id="homePossessionTime">00:00</div>
+                                    <div>Waktu Penguasaan Bola</div>
+                                </div>
+                                <div class="possession-timer">
+                                    <div class="possession-timer-value" id="awayPossessionTime">00:00</div>
+                                    <div>Waktu Penguasaan Bola</div>
+                                </div>
+                            </div>
+                            
+                            <div class="possession-controls">
+                                <button class="btn btn-outline-primary possession-btn" id="homePossessionBtn" disabled>
+                                    <i class="bi bi-play-fill"></i> Tim Home
+                                </button>
+                                <button class="btn btn-outline-danger possession-btn" id="awayPossessionBtn" disabled>
+                                    <i class="bi bi-play-fill"></i> Tim Away
+                                </button>
+                                <button class="btn btn-secondary possession-btn" id="stopPossessionBtn" disabled>
+                                    <i class="bi bi-stop-fill"></i> Stop
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two Column Layout for Teams -->
+                <div class="two-column-container">
+                    <!-- Home Team Column -->
+                    <div class="column home-column">
+                        <div class="team-column-header">TIM HOME</div>
+                        <div class="team-column-content">
+                            <!-- Score Display -->
+                            <div class="score-display">
+                                <div class="score-controls">
+                                    <button class="btn btn-outline-danger btn-counter" id="homeScoreDown">-</button>
+                                    <span class="score-value" id="homeScoreValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" id="homeScoreUp">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Ball Possession -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Ball Possession</div>
+                                <div class="stat-counter-value" id="homePossessionValue">50%</div>
+                            </div>
+                            
+                            <!-- Team Stats -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Total Shots</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="home" data-field="totalShots" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="homeTotalShotsValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="home" data-field="totalShots" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Shots On Target</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="home" data-field="shotsOnTarget" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="homeShotsOnTargetValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="home" data-field="shotsOnTarget" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Corner Kicks</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="home" data-field="cornerKicks" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="homeCornerKicksValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="home" data-field="cornerKicks" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Expected Goals (xG) -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Expected Goals (xG)</div>
+                                <div class="stat-counter-value xg-display" id="homeXGValue">0.0</div>
+                                <div class="shot-type-selector">
+                                    <button class="shot-type-btn active" data-team="home" data-type="bigchance">Big Chance</button>
+                                    <button class="shot-type-btn" data-team="home" data-type="goodchance">Good Chance</button>
+                                    <button class="shot-type-btn" data-team="home" data-type="normal">Normal</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Total Passes -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Total Passes</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="home" data-field="totalPasses" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="homeTotalPassesValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="home" data-field="totalPasses" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Successful Passes -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Successful Passes</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="home" data-field="successfulPasses" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="homeSuccessfulPassesValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="home" data-field="successfulPasses" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Pass Accuracy -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Pass Accuracy</div>
+                                <div class="stat-counter-value" id="homePassAccuracyValue">0%</div>
+                            </div>
+                            
+                            <!-- Crosses -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Crosses</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="home" data-field="crosses" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="homeCrossesValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="home" data-field="crosses" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Tackles -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Tackles</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="home" data-field="tackles" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="homeTacklesValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="home" data-field="tackles" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Interceptions -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Interceptions</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="home" data-field="interceptions" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="homeInterceptionsValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="home" data-field="interceptions" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Clearances -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Clearances</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="home" data-field="clearances" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="homeClearancesValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="home" data-field="clearances" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Offsides -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Offsides</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="home" data-field="offsides" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="homeOffsidesValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="home" data-field="offsides" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Fouls -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Fouls</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="home" data-field="fouls" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="homeFoulsValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="home" data-field="fouls" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Yellow Cards -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Yellow Cards</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="home" data-field="yellowCards" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="homeYellowCardsValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="home" data-field="yellowCards" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Red Cards -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Red Cards</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="home" data-field="redCards" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="homeRedCardsValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="home" data-field="redCards" data-action="increase">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Away Team Column -->
+                    <div class="column away-column">
+                        <div class="team-column-header">TIM AWAY</div>
+                        <div class="team-column-content">
+                            <!-- Score Display -->
+                            <div class="score-display">
+                                <div class="score-controls">
+                                    <button class="btn btn-outline-danger btn-counter" id="awayScoreDown">-</button>
+                                    <span class="score-value" id="awayScoreValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" id="awayScoreUp">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Ball Possession -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Ball Possession</div>
+                                <div class="stat-counter-value" id="awayPossessionValue">50%</div>
+                            </div>
+                            
+                            <!-- Team Stats -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Total Shots</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="away" data-field="totalShots" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="awayTotalShotsValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="away" data-field="totalShots" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Shots On Target</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="away" data-field="shotsOnTarget" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="awayShotsOnTargetValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="away" data-field="shotsOnTarget" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Corner Kicks</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="away" data-field="cornerKicks" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="awayCornerKicksValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="away" data-field="cornerKicks" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Expected Goals (xG) -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Expected Goals (xG)</div>
+                                <div class="stat-counter-value xg-display" id="awayXGValue">0.0</div>
+                                <div class="shot-type-selector">
+                                    <button class="shot-type-btn active" data-team="away" data-type="bigchance">Big Chance</button>
+                                    <button class="shot-type-btn" data-team="away" data-type="goodchance">Good Chance</button>
+                                    <button class="shot-type-btn" data-team="away" data-type="normal">Normal</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Total Passes -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Total Passes</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="away" data-field="totalPasses" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="awayTotalPassesValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="away" data-field="totalPasses" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Successful Passes -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Successful Passes</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="away" data-field="successfulPasses" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="awaySuccessfulPassesValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="away" data-field="successfulPasses" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Pass Accuracy -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Pass Accuracy</div>
+                                <div class="stat-counter-value" id="awayPassAccuracyValue">0%</div>
+                            </div>
+                            
+                            <!-- Crosses -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Crosses</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="away" data-field="crosses" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="awayCrossesValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="away" data-field="crosses" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Tackles -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Tackles</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="away" data-field="tackles" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="awayTacklesValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="away" data-field="tackles" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Interceptions -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Interceptions</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="away" data-field="interceptions" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="awayInterceptionsValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="away" data-field="interceptions" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Clearances -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Clearances</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="away" data-field="clearances" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="awayClearancesValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="away" data-field="clearances" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Offsides -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Offsides</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="away" data-field="offsides" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="awayOffsidesValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="away" data-field="offsides" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Fouls -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Fouls</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="away" data-field="fouls" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="awayFoulsValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="away" data-field="fouls" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Yellow Cards -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Yellow Cards</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="away" data-field="yellowCards" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="awayYellowCardsValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="away" data-field="yellowCards" data-action="increase">+</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Red Cards -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Red Cards</div>
+                                <div class="stat-counter-controls">
+                                    <button class="btn btn-outline-danger btn-counter" data-stat="away" data-field="redCards" data-action="decrease">-</button>
+                                    <span class="stat-counter-value" id="awayRedCardsValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" data-stat="away" data-field="redCards" data-action="increase">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Pertandingan Selesai -->
+                <div class="match-finished-container">
+                    <button class="btn btn-danger match-finished-btn" id="matchFinishedBtn">
+                        <i class="bi bi-flag-fill"></i> Pertandingan Selesai
+                    </button>
+                </div>
+            </div>
+
+            <!-- Page 3: Statistik & Export -->
+            <div class="tab-pane fade" id="stats" role="tabpanel">
+                <!-- Performance Summary -->
+                <div class="performance-summary">
+                    <h3 class="text-center mb-0">Ringkasan Pertandingan</h3>
+                    <div class="performance-grid" id="performanceGrid">
+                        <!-- Performance items will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Match Statistics with Bar Charts -->
+                <div class="match-stats-container">
+                    <div class="stats-header">
+                        <h3>Statistik Pertandingan</h3>
+                        <div class="teams" id="statsTeams">Tim Home vs Tim Away</div>
+                    </div>
+                    
+                    <!-- Attacking Stats -->
+                    <div class="stats-category">
+                        <div class="category-header">
+                            <i class="bi bi-bullseye"></i> Statistik Serangan
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Ball Possession</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statPossessionHome" style="width: 50%">
+                                    <span class="stat-bar-text">50%</span>
+                                </div>
+                                <div class="stat-bar-away" id="statPossessionAway" style="width: 50%">
+                                    <span class="stat-bar-text">50%</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statPossessionHomeValue">50%</div>
+                            <div class="stat-value-away" id="statPossessionAwayValue">50%</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Total Shots</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statShotsHome" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                                <div class="stat-bar-away" id="statShotsAway" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statShotsHomeValue">0</div>
+                            <div class="stat-value-away" id="statShotsAwayValue">0</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Shots on Target</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statShotsOnTargetHome" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                                <div class="stat-bar-away" id="statShotsOnTargetAway" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statShotsOnTargetHomeValue">0</div>
+                            <div class="stat-value-away" id="statShotsOnTargetAwayValue">0</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Corner Kicks</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statCornersHome" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                                <div class="stat-bar-away" id="statCornersAway" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statCornersHomeValue">0</div>
+                            <div class="stat-value-away" id="statCornersAwayValue">0</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Expected Goals (xG)</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statXGHome" style="width: 50%">
+                                    <span class="stat-bar-text">0.0</span>
+                                </div>
+                                <div class="stat-bar-away" id="statXGAway" style="width: 50%">
+                                    <span class="stat-bar-text">0.0</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statXGHomeValue">0.0</div>
+                            <div class="stat-value-away" id="statXGAwayValue">0.0</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Passing Stats -->
+                    <div class="stats-category">
+                        <div class="category-header">
+                            <i class="bi bi-arrow-left-right"></i> Statistik Umpan
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Total Passes</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statPassesHome" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                                <div class="stat-bar-away" id="statPassesAway" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statPassesHomeValue">0</div>
+                            <div class="stat-value-away" id="statPassesAwayValue">0</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Pass Accuracy</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statPassAccuracyHome" style="width: 50%">
+                                    <span class="stat-bar-text">0%</span>
+                                </div>
+                                <div class="stat-bar-away" id="statPassAccuracyAway" style="width: 50%">
+                                    <span class="stat-bar-text">0%</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statPassAccuracyHomeValue">0%</div>
+                            <div class="stat-value-away" id="statPassAccuracyAwayValue">0%</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Crosses</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statCrossesHome" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                                <div class="stat-bar-away" id="statCrossesAway" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statCrossesHomeValue">0</div>
+                            <div class="stat-value-away" id="statCrossesAwayValue">0</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Defensive Stats -->
+                    <div class="stats-category">
+                        <div class="category-header">
+                            <i class="bi bi-shield-check"></i> Statistik Bertahan
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Tackles</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statTacklesHome" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                                <div class="stat-bar-away" id="statTacklesAway" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statTacklesHomeValue">0</div>
+                            <div class="stat-value-away" id="statTacklesAwayValue">0</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Interceptions</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statInterceptionsHome" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                                <div class="stat-bar-away" id="statInterceptionsAway" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statInterceptionsHomeValue">0</div>
+                            <div class="stat-value-away" id="statInterceptionsAwayValue">0</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Clearances</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statClearancesHome" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                                <div class="stat-bar-away" id="statClearancesAway" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statClearancesHomeValue">0</div>
+                            <div class="stat-value-away" id="statClearancesAwayValue">0</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Offsides</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statOffsidesHome" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                                <div class="stat-bar-away" id="statOffsidesAway" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statOffsidesHomeValue">0</div>
+                            <div class="stat-value-away" id="statOffsidesAwayValue">0</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Discipline Stats -->
+                    <div class="stats-category">
+                        <div class="category-header">
+                            <i class="bi bi-exclamation-triangle"></i> Disiplin
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Fouls</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statFoulsHome" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                                <div class="stat-bar-away" id="statFoulsAway" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statFoulsHomeValue">0</div>
+                            <div class="stat-value-away" id="statFoulsAwayValue">0</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Yellow Cards</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statYellowCardsHome" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                                <div class="stat-bar-away" id="statYellowCardsAway" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statYellowCardsHomeValue">0</div>
+                            <div class="stat-value-away" id="statYellowCardsAwayValue">0</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Red Cards</div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar-bg"></div>
+                                <div class="stat-bar-home" id="statRedCardsHome" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                                <div class="stat-bar-away" id="statRedCardsAway" style="width: 50%">
+                                    <span class="stat-bar-text">0</span>
+                                </div>
+                            </div>
+                            <div class="stat-value-home" id="statRedCardsHomeValue">0</div>
+                            <div class="stat-value-away" id="statRedCardsAwayValue">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advanced Stats Chart -->
+                <div class="advanced-stats-chart">
+                    <h4 class="mb-3">Grafik Perbandingan Performa</h4>
+                    <div class="chart-container">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Export Buttons -->
+                <div class="export-buttons">
+                    <button class="btn btn-danger export-btn" id="exportPdfBtn">
+                        <i class="bi bi-file-earmark-pdf-fill"></i> Export ke PDF
+                    </button>
+                    <button class="btn btn-success export-btn" id="exportExcelBtn">
+                        <i class="bi bi-file-earmark-excel-fill"></i> Export ke Excel
+                    </button>
+                </div>
+
+                <!-- Match History -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Riwayat Pertandingan</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="matchHistory">
+                            <!-- Match history will be displayed here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Global variables
+        let currentMatch = null;
+        let timerInterval = null;
+        let possessionInterval = null;
+        let seconds = 0;
+        let homePossessionSeconds = 0;
+        let awayPossessionSeconds = 0;
+        let currentPossession = null;
+        let homeScore = 0;
+        let awayScore = 0;
+        let isTimerRunning = false;
+        let lastPossessionTeam = null;
+        let performanceChart = null;
+        
+        // Shot type for xG calculation
+        let homeShotType = 'bigchance';
+        let awayShotType = 'bigchance';
+        
+        // PERBAIKAN: Tambah variabel untuk menyimpan pertandingan terakhir yang selesai
+        let lastFinishedMatch = null;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Setup form submission
+            document.getElementById('setupForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                startMatch();
+            });
+
+            // Timer controls
+            document.getElementById('startTimerBtn').addEventListener('click', startTimer);
+            document.getElementById('pauseTimerBtn').addEventListener('click', pauseTimer);
+            document.getElementById('resetTimerBtn').addEventListener('click', resetTimer);
+
+            // Possession controls
+            document.getElementById('homePossessionBtn').addEventListener('click', () => startPossession('home'));
+            document.getElementById('awayPossessionBtn').addEventListener('click', () => startPossession('away'));
+            document.getElementById('stopPossessionBtn').addEventListener('click', stopPossession);
+
+            // Score controls
+            document.getElementById('homeScoreUp').addEventListener('click', () => updateScore('home', 1));
+            document.getElementById('homeScoreDown').addEventListener('click', () => updateScore('home', -1));
+            document.getElementById('awayScoreUp').addEventListener('click', () => updateScore('away', 1));
+            document.getElementById('awayScoreDown').addEventListener('click', () => updateScore('away', -1));
+
+            // Stat counters
+            document.querySelectorAll('.btn-counter[data-stat]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const stat = this.getAttribute('data-stat');
+                    const field = this.getAttribute('data-field');
+                    const action = this.getAttribute('data-action');
+                    updateStat(stat, field, action);
+                });
+            });
+            
+            // Shot type selectors for xG
+            document.querySelectorAll('.shot-type-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const team = this.getAttribute('data-team');
+                    const type = this.getAttribute('data-type');
+                    
+                    // Update active state for this team's buttons
+                    document.querySelectorAll(`.shot-type-btn[data-team="${team}"]`).forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // Update shot type variable
+                    if (team === 'home') {
+                        homeShotType = type;
+                    } else {
+                        awayShotType = type;
+                    }
+                });
+            });
+
+            // Match finished button
+            document.getElementById('matchFinishedBtn').addEventListener('click', finishMatch);
+
+            // Export buttons
+            document.getElementById('exportPdfBtn').addEventListener('click', exportToPDF);
+            document.getElementById('exportExcelBtn').addEventListener('click', exportToExcel);
+
+            // Load match history
+            loadMatchHistory();
+        });
+
+        function startMatch() {
+            // Get form data
+            currentMatch = {
+                id: Date.now(),
+                competition: document.getElementById('competition').value,
+                venue: document.getElementById('venue').value,
+                date: document.getElementById('matchDate').value,
+                time: document.getElementById('kickOffTime').value,
+                homeTeam: document.getElementById('homeTeam').value,
+                awayTeam: document.getElementById('awayTeam').value,
+                homeScore: 0,
+                awayScore: 0,
+                stats: {
+                    home: {
+                        possession: 0,
+                        totalShots: 0,
+                        shotsOnTarget: 0,
+                        cornerKicks: 0,
+                        fouls: 0,
+                        yellowCards: 0,
+                        redCards: 0,
+                        totalPasses: 0,
+                        successfulPasses: 0,
+                        passAccuracy: 0,
+                        crosses: 0,
+                        tackles: 0,
+                        interceptions: 0,
+                        clearances: 0,
+                        offsides: 0,
+                        xG: 0.0,
+                        xGDetails: [] // Array to store shot details for xG calculation
+                    },
+                    away: {
+                        possession: 0,
+                        totalShots: 0,
+                        shotsOnTarget: 0,
+                        cornerKicks: 0,
+                        fouls: 0,
+                        yellowCards: 0,
+                        redCards: 0,
+                        totalPasses: 0,
+                        successfulPasses: 0,
+                        passAccuracy: 0,
+                        crosses: 0,
+                        tackles: 0,
+                        interceptions: 0,
+                        clearances: 0,
+                        offsides: 0,
+                        xG: 0.0,
+                        xGDetails: [] // Array to store shot details for xG calculation
+                    }
+                },
+                matchTime: '00:00',
+                homePossessionTime: '00:00',
+                awayPossessionTime: '00:00'
+            };
+
+            // Update live match display
+            document.getElementById('liveCompetition').textContent = currentMatch.competition;
+            document.getElementById('liveDate').textContent = formatDate(currentMatch.date);
+            document.getElementById('liveTime').textContent = currentMatch.time;
+            document.getElementById('liveVenue').textContent = currentMatch.venue;
+            document.getElementById('homeTeamName').textContent = currentMatch.homeTeam;
+            document.getElementById('awayTeamName').textContent = currentMatch.awayTeam;
+
+            // Switch to live match tab
+            const liveTab = new bootstrap.Tab(document.getElementById('live-tab'));
+            liveTab.show();
+
+            // Reset all counters
+            resetAllCounters();
+        }
+
+        function startTimer() {
+            if (!timerInterval) {
+                timerInterval = setInterval(() => {
+                    seconds++;
+                    updateTimerDisplay();
+                }, 1000);
+                isTimerRunning = true;
+                document.getElementById('startTimerBtn').disabled = true;
+                document.getElementById('pauseTimerBtn').disabled = false;
+                
+                // Enable possession buttons when timer starts
+                enablePossessionButtons();
+                
+                // Resume possession if it was paused
+                if (lastPossessionTeam) {
+                    startPossession(lastPossessionTeam);
+                }
+            }
+        }
+
+        function pauseTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                isTimerRunning = false;
+                document.getElementById('startTimerBtn').disabled = false;
+                document.getElementById('pauseTimerBtn').disabled = true;
+                
+                // Otomatis pause possession calculator saat timer dipause
+                if (currentPossession) {
+                    lastPossessionTeam = currentPossession;
+                    stopPossession();
+                }
+                
+                // Disable possession buttons when timer is paused
+                disablePossessionButtons();
+            }
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            seconds = 0;
+            updateTimerDisplay();
+            
+            // Reset possession state
+            lastPossessionTeam = null;
+            stopPossession();
+            disablePossessionButtons();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            const display = `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            document.getElementById('matchTimer').textContent = display;
+            if (currentMatch) {
+                currentMatch.matchTime = display;
+            }
+        }
+
+        function startPossession(team) {
+            if (!isTimerRunning) {
+                return;
+            }
+            
+            if (currentPossession !== team) {
+                stopPossession();
+                currentPossession = team;
+                lastPossessionTeam = team;
+                
+                // Update button states
+                document.getElementById('homePossessionBtn').classList.toggle('active', team === 'home');
+                document.getElementById('awayPossessionBtn').classList.toggle('active', team === 'away');
+                document.getElementById('stopPossessionBtn').classList.remove('active');
+                
+                possessionInterval = setInterval(() => {
+                    if (team === 'home') {
+                        homePossessionSeconds++;
+                    } else {
+                        awayPossessionSeconds++;
+                    }
+                    updatePossessionDisplay();
+                }, 1000);
+            }
+        }
+
+        function stopPossession() {
+            if (possessionInterval) {
+                clearInterval(possessionInterval);
+                possessionInterval = null;
+            }
+            currentPossession = null;
+            document.getElementById('homePossessionBtn').classList.remove('active');
+            document.getElementById('awayPossessionBtn').classList.remove('active');
+            document.getElementById('stopPossessionBtn').classList.add('active');
+        }
+
+        function updatePossessionDisplay() {
+            const totalTime = homePossessionSeconds + awayPossessionSeconds;
+            if (totalTime > 0) {
+                const homePercentage = Math.round((homePossessionSeconds / totalTime) * 100);
+                const awayPercentage = Math.round((awayPossessionSeconds / totalTime) * 100);
+                
+                document.getElementById('homePossessionBar').style.width = homePercentage + '%';
+                document.getElementById('awayPossessionBar').style.width = awayPercentage + '%';
+                document.getElementById('homePossessionValueDisplay').textContent = homePercentage + '%';
+                document.getElementById('awayPossessionValueDisplay').textContent = awayPercentage + '%';
+                document.getElementById('homePossessionValue').textContent = homePercentage + '%';
+                document.getElementById('awayPossessionValue').textContent = awayPercentage + '%';
+                
+                if (currentMatch) {
+                    currentMatch.stats.home.possession = homePercentage;
+                    currentMatch.stats.away.possession = awayPercentage;
+                }
+            }
+            
+            // Update possession time
+            const formatTime = (totalSeconds) => {
+                const mins = Math.floor(totalSeconds / 60);
+                const secs = totalSeconds % 60;
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            };
+            
+            const homeTime = formatTime(homePossessionSeconds);
+            const awayTime = formatTime(awayPossessionSeconds);
+            
+            document.getElementById('homePossessionTime').textContent = homeTime;
+            document.getElementById('awayPossessionTime').textContent = awayTime;
+            
+            if (currentMatch) {
+                currentMatch.homePossessionTime = homeTime;
+                currentMatch.awayPossessionTime = awayTime;
+            }
+        }
+
+        function updateScore(team, delta) {
+            if (team === 'home') {
+                homeScore = Math.max(0, homeScore + delta);
+                document.getElementById('homeScoreValue').textContent = homeScore;
+                if (currentMatch) currentMatch.homeScore = homeScore;
+            } else {
+                awayScore = Math.max(0, awayScore + delta);
+                document.getElementById('awayScoreValue').textContent = awayScore;
+                if (currentMatch) currentMatch.awayScore = awayScore;
+            }
+        }
+
+        function updateStat(stat, field, action) {
+            const valueElement = document.getElementById(`${stat}${field.charAt(0).toUpperCase() + field.slice(1)}Value`);
+            let currentValue = parseInt(valueElement.textContent);
+            
+            if (action === 'increase') {
+                currentValue++;
+            } else if (action === 'decrease' && currentValue > 0) {
+                currentValue--;
+            }
+            
+            valueElement.textContent = currentValue;
+            
+            // Update match data
+            if (currentMatch) {
+                currentMatch.stats[stat][field] = currentValue;
+                
+                // Special handling for xG calculation
+                if (field === 'totalShots') {
+                    updateXG(stat);
+                }
+                
+                // Special handling for pass accuracy calculation
+                if (field === 'totalPasses' || field === 'successfulPasses') {
+                    updatePassAccuracy(stat);
+                }
+            }
+        }
+
+        // Function to calculate Expected Goals (xG)
+        function updateXG(team) {
+            if (!currentMatch) return;
+            
+            const teamStats = currentMatch.stats[team];
+            const shotType = team === 'home' ? homeShotType : awayShotType;
+            
+            // xG values based on shot type (industry standard)
+            const xGValues = {
+                bigchance: 0.38,    // Clear chance that should be scored
+                goodchance: 0.22,  // Good chance but not guaranteed
+                normal: 0.08       // Regular shot with lower probability
+            };
+            
+            // Add this shot to xG details
+            teamStats.xGDetails.push({
+                type: shotType,
+                xGValue: xGValues[shotType],
+                minute: Math.floor(seconds / 60)
+            });
+            
+            // Calculate total xG
+            teamStats.xG = teamStats.xGDetails.reduce((total, shot) => total + shot.xGValue, 0);
+            
+            // Update display
+            const xGElement = document.getElementById(`${team}XGValue`);
+            if (xGElement) {
+                xGElement.textContent = teamStats.xG.toFixed(2);
+            }
+        }
+
+        // Function to calculate Pass Accuracy
+        function updatePassAccuracy(team) {
+            if (!currentMatch) return;
+            
+            const teamStats = currentMatch.stats[team];
+            const totalPasses = teamStats.totalPasses;
+            const successfulPasses = teamStats.successfulPasses;
+            
+            // Calculate pass accuracy percentage
+            const accuracy = totalPasses > 0 ? Math.round((successfulPasses / totalPasses) * 100) : 0;
+            teamStats.passAccuracy = accuracy;
+            
+            // Update display
+            const accuracyElement = document.getElementById(`${team}PassAccuracyValue`);
+            if (accuracyElement) {
+                accuracyElement.textContent = accuracy + '%';
+            }
+        }
+
+        function resetAllCounters() {
+            // Reset timer
+            resetTimer();
+            
+            // Reset possession
+            homePossessionSeconds = 0;
+            awayPossessionSeconds = 0;
+            lastPossessionTeam = null;
+            stopPossession();
+            updatePossessionDisplay();
+            
+            // Reset scores
+            homeScore = 0;
+            awayScore = 0;
+            document.getElementById('homeScoreValue').textContent = '0';
+            document.getElementById('awayScoreValue').textContent = '0';
+            
+            // Reset all stats
+            document.querySelectorAll('.stat-counter-value').forEach(element => {
+                if (!element.id.includes('Possession')) {
+                    element.textContent = '0';
+                }
+            });
+            
+            // Reset xG displays
+            document.getElementById('homeXGValue').textContent = '0.0';
+            document.getElementById('awayXGValue').textContent = '0.0';
+            
+            // Reset pass accuracy displays
+            document.getElementById('homePassAccuracyValue').textContent = '0%';
+            document.getElementById('awayPassAccuracyValue').textContent = '0%';
+        }
+
+        function enablePossessionButtons() {
+            document.getElementById('homePossessionBtn').disabled = false;
+            document.getElementById('awayPossessionBtn').disabled = false;
+            document.getElementById('stopPossessionBtn').disabled = false;
+        }
+
+        function disablePossessionButtons() {
+            document.getElementById('homePossessionBtn').disabled = true;
+            document.getElementById('awayPossessionBtn').disabled = true;
+            document.getElementById('stopPossessionBtn').disabled = true;
+        }
+
+        function finishMatch() {
+            if (!currentMatch) {
+                alert('Tidak ada pertandingan yang sedang berlangsung!');
+                return;
+            }
+            
+            if (confirm('Apakah Anda yakin pertandingan sudah selesai?')) {
+                // Save match to localStorage
+                let matches = JSON.parse(localStorage.getItem('matches') || '[]');
+                matches.push(currentMatch);
+                localStorage.setItem('matches', JSON.stringify(matches));
+                
+                // PERBAIKAN: Simpan pertandingan yang selesai ke variabel terpisah
+                lastFinishedMatch = currentMatch;
+                
+                // Switch to stats tab
+                const statsTab = new bootstrap.Tab(document.getElementById('stats-tab'));
+                statsTab.show();
+                
+                // Display match statistics
+                displayMatchStats(currentMatch);
+                
+                // Load match history
+                loadMatchHistory();
+                
+                // Reset for next match
+                currentMatch = null;
+                resetAllCounters();
+            }
+        }
+
+        function displayMatchStats(match) {
+            // Update performance summary
+            document.getElementById('statsTeams').textContent = `${match.homeTeam} vs ${match.awayTeam}`;
+            
+            const performanceHTML = `
+                <div class="performance-item">
+                    <div class="performance-value">${match.homeScore} - ${match.awayScore}</div>
+                    <div class="performance-label">Skor Akhir</div>
+                </div>
+                <div class="performance-item">
+                    <div class="performance-value">${match.matchTime}</div>
+                    <div class="performance-label">Durasi</div>
+                </div>
+                <div class="performance-item">
+                    <div class="performance-value">${match.stats.home.possession}%</div>
+                    <div class="performance-label">Possession ${match.homeTeam}</div>
+                </div>
+                <div class="performance-item">
+                    <div class="performance-value">${match.stats.away.possession}%</div>
+                    <div class="performance-label">Possession ${match.awayTeam}</div>
+                </div>
+            `;
+            document.getElementById('performanceGrid').innerHTML = performanceHTML;
+            
+            // Update bar chart statistics
+            updateStatBar('Possession', match.stats.home.possession, match.stats.away.possession, '%');
+            updateStatBar('Shots', match.stats.home.totalShots, match.stats.away.totalShots, '');
+            updateStatBar('ShotsOnTarget', match.stats.home.shotsOnTarget, match.stats.away.shotsOnTarget, '');
+            updateStatBar('Corners', match.stats.home.cornerKicks, match.stats.away.cornerKicks, '');
+            updateStatBar('XG', parseFloat(match.stats.home.xG), parseFloat(match.stats.away.xG), '');
+            updateStatBar('Passes', match.stats.home.totalPasses, match.stats.away.totalPasses, '');
+            updateStatBar('PassAccuracy', match.stats.home.passAccuracy, match.stats.away.passAccuracy, '%');
+            updateStatBar('Crosses', match.stats.home.crosses, match.stats.away.crosses, '');
+            updateStatBar('Tackles', match.stats.home.tackles, match.stats.away.tackles, '');
+            updateStatBar('Interceptions', match.stats.home.interceptions, match.stats.away.interceptions, '');
+            updateStatBar('Clearances', match.stats.home.clearances, match.stats.away.clearances, '');
+            updateStatBar('Offsides', match.stats.home.offsides, match.stats.away.offsides, '');
+            updateStatBar('Fouls', match.stats.home.fouls, match.stats.away.fouls, '');
+            updateStatBar('YellowCards', match.stats.home.yellowCards, match.stats.away.yellowCards, '');
+            updateStatBar('RedCards', match.stats.home.redCards, match.stats.away.redCards, '');
+            
+            // Create performance chart
+            createPerformanceChart(match);
+        }
+
+        function updateStatBar(statName, homeValue, awayValue, suffix) {
+            const total = homeValue + awayValue;
+            const homePercentage = total > 0 ? (homeValue / total) * 100 : 50;
+            const awayPercentage = total > 0 ? (awayValue / total) * 100 : 50;
+            
+            // Update home bar
+            const homeBar = document.getElementById(`stat${statName}Home`);
+            const homeValueElement = document.getElementById(`stat${statName}HomeValue`);
+            if (homeBar) {
+                homeBar.style.width = homePercentage + '%';
+                homeBar.querySelector('.stat-bar-text').textContent = homeValue + suffix;
+            }
+            if (homeValueElement) {
+                homeValueElement.textContent = homeValue + suffix;
+            }
+            
+            // Update away bar
+            const awayBar = document.getElementById(`stat${statName}Away`);
+            const awayValueElement = document.getElementById(`stat${statName}AwayValue`);
+            if (awayBar) {
+                awayBar.style.width = awayPercentage + '%';
+                awayBar.querySelector('.stat-bar-text').textContent = awayValue + suffix;
+            }
+            if (awayValueElement) {
+                awayValueElement.textContent = awayValue + suffix;
+            }
+        }
+
+        function createPerformanceChart(match) {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            // Destroy existing chart if it exists
+            if (performanceChart) {
+                performanceChart.destroy();
+            }
+            
+            performanceChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        'Possession %',
+                        'Total Shots',
+                        'Shots on Target',
+                        'Pass Accuracy',
+                        'Tackles',
+                        'Fouls (inverted)'
+                    ],
+                    datasets: [
+                        {
+                            label: match.homeTeam,
+                            data: [
+                                match.stats.home.possession,
+                                match.stats.home.totalShots * 5,
+                                match.stats.home.shotsOnTarget * 10,
+                                match.stats.home.passAccuracy,
+                                match.stats.home.tackles * 5,
+                                Math.max(0, 100 - match.stats.home.fouls * 5)
+                            ],
+                            backgroundColor: 'rgba(13, 110, 253, 0.2)',
+                            borderColor: 'rgba(13, 110, 253, 1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgba(13, 110, 253, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(13, 110, 253, 1)'
+                        },
+                        {
+                            label: match.awayTeam,
+                            data: [
+                                match.stats.away.possession,
+                                match.stats.away.totalShots * 5,
+                                match.stats.away.shotsOnTarget * 10,
+                                match.stats.away.passAccuracy,
+                                match.stats.away.tackles * 5,
+                                Math.max(0, 100 - match.stats.away.fouls * 5)
+                            ],
+                            backgroundColor: 'rgba(220, 53, 69, 0.2)',
+                            borderColor: 'rgba(220, 53, 69, 1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgba(220, 53, 69, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(220, 53, 69, 1)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: {
+                                stepSize: 20
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += context.parsed.r.toFixed(0);
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadMatchHistory() {
+            const matches = JSON.parse(localStorage.getItem('matches') || '[]');
+            const historyHTML = matches.length > 0 ? matches.map(match => `
+                <div class="card mb-2">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">${match.homeTeam} ${match.homeScore} - ${match.awayScore} ${match.awayTeam}</h6>
+                                <small class="text-muted">${match.competition} | ${formatDate(match.date)} | ${match.venue}</small>
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted">${match.matchTime}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('') : '<p class="text-muted">Belum ada riwayat pertandingan</p>';
+            
+            document.getElementById('matchHistory').innerHTML = historyHTML;
+        }
+
+        function exportToPDF() {
+            if (!currentMatch) {
+                alert('Tidak ada data pertandingan untuk diekspor!');
+                return;
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Title
+            doc.setFontSize(18);
+            doc.text('Laporan Statistik Pertandingan', 105, 20, { align: 'center' });
+            
+            // Match info
+            doc.setFontSize(12);
+            doc.text(`Kompetisi: ${currentMatch.competition}`, 20, 40);
+            doc.text(`Tanggal: ${formatDate(currentMatch.date)}`, 20, 50);
+            doc.text(`Waktu: ${currentMatch.time}`, 20, 60);
+            doc.text(`Venue: ${currentMatch.venue}`, 20, 70);
+            
+            // Score
+            doc.setFontSize(14);
+            doc.text(`${currentMatch.homeTeam} ${currentMatch.homeScore} - ${currentMatch.awayScore} ${currentMatch.awayTeam}`, 105, 90, { align: 'center' });
+            
+            // Statistics table
+            const statsData = [
+                ['Statistik', currentMatch.homeTeam, currentMatch.awayTeam],
+                ['Ball Possession (%)', currentMatch.stats.home.possession, currentMatch.stats.away.possession],
+                ['Total Shots', currentMatch.stats.home.totalShots, currentMatch.stats.away.totalShots],
+                ['Shots on Target', currentMatch.stats.home.shotsOnTarget, currentMatch.stats.away.shotsOnTarget],
+                ['Corner Kicks', currentMatch.stats.home.cornerKicks, currentMatch.stats.away.cornerKicks],
+                ['Total Passes', currentMatch.stats.home.totalPasses, currentMatch.stats.away.totalPasses],
+                ['Pass Accuracy (%)', currentMatch.stats.home.passAccuracy, currentMatch.stats.away.passAccuracy],
+                ['Crosses', currentMatch.stats.home.crosses, currentMatch.stats.away.crosses],
+                ['Tackles', currentMatch.stats.home.tackles, currentMatch.stats.away.tackles],
+                ['Interceptions', currentMatch.stats.home.interceptions, currentMatch.stats.away.interceptions],
+                ['Clearances', currentMatch.stats.home.clearances, currentMatch.stats.away.clearances],
+                ['Offsides', currentMatch.stats.home.offsides, currentMatch.stats.away.offsides],
+                ['Fouls', currentMatch.stats.home.fouls, currentMatch.stats.away.fouls],
+                ['Yellow Cards', currentMatch.stats.home.yellowCards, currentMatch.stats.away.yellowCards],
+                ['Red Cards', currentMatch.stats.home.redCards, currentMatch.stats.away.redCards],
+                ['Expected Goals (xG)', currentMatch.stats.home.xG.toFixed(2), currentMatch.stats.away.xG.toFixed(2)]
+            ];
+            
+            doc.autoTable({
+                head: [statsData[0]],
+                body: statsData.slice(1),
+                startY: 110,
+                theme: 'grid'
+            });
+            
+            // Save PDF
+            doc.save(`statistik_pertandingan_${currentMatch.homeTeam}_vs_${currentMatch.awayTeam}.pdf`);
+        }
+
+        // PERBAIKAN: Fungsi exportToExcel yang diperbaiki
+        function exportToExcel() {
+            // Gunakan lastFinishedMatch jika currentMatch null
+            const matchToExport = currentMatch || lastFinishedMatch;
+            
+            if (!matchToExport) {
+                alert('Tidak ada data pertandingan untuk diekspor!');
+                return;
+            }
+            
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            
+            // Match info sheet
+            const matchInfo = [
+                ['Informasi Pertandingan'],
+                ['Kompetisi', matchToExport.competition],
+                ['Tanggal', formatDate(matchToExport.date)],
+                ['Waktu', matchToExport.time],
+                ['Venue', matchToExport.venue],
+                ['Tim Home', matchToExport.homeTeam],
+                ['Tim Away', matchToExport.awayTeam],
+                ['Skor Home', matchToExport.homeScore],
+                ['Skor Away', matchToExport.awayScore],
+                ['Durasi', matchToExport.matchTime]
+            ];
+            
+            const wsMatch = XLSX.utils.aoa_to_sheet(matchInfo);
+            XLSX.utils.book_append_sheet(wb, wsMatch, 'Info Pertandingan');
+            
+            // Statistics sheet
+            const statsData = [
+                ['Statistik', matchToExport.homeTeam, matchToExport.awayTeam],
+                ['Ball Possession (%)', matchToExport.stats.home.possession, matchToExport.stats.away.possession],
+                ['Total Shots', matchToExport.stats.home.totalShots, matchToExport.stats.away.totalShots],
+                ['Shots on Target', matchToExport.stats.home.shotsOnTarget, matchToExport.stats.away.shotsOnTarget],
+                ['Corner Kicks', matchToExport.stats.home.cornerKicks, matchToExport.stats.away.cornerKicks],
+                ['Total Passes', matchToExport.stats.home.totalPasses, matchToExport.stats.away.totalPasses],
+                ['Successful Passes', matchToExport.stats.home.successfulPasses, matchToExport.stats.away.successfulPasses],
+                ['Pass Accuracy (%)', matchToExport.stats.home.passAccuracy, matchToExport.stats.away.passAccuracy],
+                ['Crosses', matchToExport.stats.home.crosses, matchToExport.stats.away.crosses],
+                ['Tackles', matchToExport.stats.home.tackles, matchToExport.stats.away.tackles],
+                ['Interceptions', matchToExport.stats.home.interceptions, matchToExport.stats.away.interceptions],
+                ['Clearances', matchToExport.stats.home.clearances, matchToExport.stats.away.clearances],
+                ['Offsides', matchToExport.stats.home.offsides, matchToExport.stats.away.offsides],
+                ['Fouls', matchToExport.stats.home.fouls, matchToExport.stats.away.fouls],
+                ['Yellow Cards', matchToExport.stats.home.yellowCards, matchToExport.stats.away.yellowCards],
+                ['Red Cards', matchToExport.stats.home.redCards, matchToExport.stats.away.redCards],
+                ['Expected Goals (xG)', matchToExport.stats.home.xG.toFixed(2), matchToExport.stats.away.xG.toFixed(2)],
+                ['Possession Time', matchToExport.homePossessionTime, matchToExport.awayPossessionTime]
+            ];
+            
+            const wsStats = XLSX.utils.aoa_to_sheet(statsData);
+            XLSX.utils.book_append_sheet(wb, wsStats, 'Statistik');
+            
+            // xG Details sheet
+            const xGDetails = [
+                ['Expected Goals Details', ''],
+                ['Team', matchToExport.homeTeam],
+                ['Total xG', matchToExport.stats.home.xG.toFixed(2)],
+                [''],
+                ['Shot Details', ''],
+                ['Minute', 'Type', 'xG Value']
+            ];
+            
+            // Add home team xG details
+            matchToExport.stats.home.xGDetails.forEach(shot => {
+                xGDetails.push([shot.minute, shot.type, shot.xGValue.toFixed(2)]);
+            });
+            
+            xGDetails.push(['']);
+            xGDetails.push(['Team', matchToExport.awayTeam]);
+            xGDetails.push(['Total xG', matchToExport.stats.away.xG.toFixed(2)]);
+            xGDetails.push(['']);
+            xGDetails.push(['Shot Details', '']);
+            xGDetails.push(['Minute', 'Type', 'xG Value']);
+            
+            // Add away team xG details
+            matchToExport.stats.away.xGDetails.forEach(shot => {
+                xGDetails.push([shot.minute, shot.type, shot.xGValue.toFixed(2)]);
+            });
+            
+            const wsXG = XLSX.utils.aoa_to_sheet(xGDetails);
+            XLSX.utils.book_append_sheet(wb, wsXG, 'Expected Goals Details');
+            
+            // Save Excel file
+            XLSX.writeFile(wb, `statistik_pertandingan_${matchToExport.homeTeam}_vs_${matchToExport.awayTeam}.xlsx`);
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+    </script>
+</body>
+</html>
