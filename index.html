@@ -101,11 +101,11 @@
         }
         
         .match-timer {
-            font-size: 2.5rem;
+            font-size: 2rem;
             font-weight: bold;
             text-align: center;
-            margin: 20px 0;
-            padding: 20px;
+            margin: 5px 0;
+            padding: 5px;
             background-color: var(--dark-color);
             color: white;
             border-radius: 10px;
@@ -115,14 +115,14 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 15px;
-            padding: 10px;
+            margin-bottom: 5px;
+            padding: 5px;
             background-color: #f8f9fa;
-            border-radius: 8px;
+            border-radius: 2px;
         }
         
         .stat-counter-label {
-            font-weight: 500;
+            font-weight: 50;
             flex: 1;
         }
         
@@ -132,16 +132,16 @@
         }
         
         .stat-counter-value {
-            width: 50px;
+            width: 10px;
             text-align: center;
             font-weight: bold;
             margin: 0 10px;
         }
         
         .btn-counter {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            border-radius: 25%;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -151,9 +151,9 @@
         .team-column-header {
             background-color: var(--dark-color);
             color: white;
-            padding: 10px 15px;
-            border-radius: 10px 10px 0 0;
-            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 5px 5px 0 0;
+            font-weight: 300;
             text-align: center;
             font-size: 1.2rem;
         }
@@ -167,25 +167,24 @@
         }
         
         .team-column-content {
-            background-color: white;
-            border-radius: 0 0 10px 10px;
-            padding: 15px;
-            box-shadow: 0 4px 6px rgba(0,0,0,.05);
-            max-height: 70vh;
-            overflow-y: auto;
-        }
+			background-color: white;
+			border-radius: 0 0 5px 10px;
+			padding: 10px; /* Dikurangi dari 15px */
+			box-shadow: 0 4px 6px rgba(0,0,0,.05);
+			overflow-y: auto; /* Hapus max-height */
+		}
         
         .score-display {
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 20px;
+            margin-bottom: 5px;
         }
         
         .score-value {
-            font-size: 3rem;
+            font-size: 1.5rem;
             font-weight: bold;
-            width: 60px;
+            width: 20px;
             text-align: center;
         }
         
@@ -214,16 +213,16 @@
         
         .possession-calculator {
             background-color: #f8f9fa;
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 20px;
+            border-radius: 5px;
+            padding: 5px;
+            margin-bottom: 5px;
         }
         
         .possession-display {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 15px;
+            margin-bottom: 5px;
         }
         
         .possession-team {
@@ -232,16 +231,16 @@
         }
         
         .possession-value {
-            font-size: 2rem;
+            font-size: 1.5rem;
             font-weight: bold;
         }
         
         .possession-bar-container {
-            flex: 2;
-            height: 20px;
+            flex: 1;
+            height: 10px;
             background-color: #e9ecef;
-            border-radius: 10px;
-            margin: 0 15px;
+            border-radius: 5px;
+            margin: 0 5px;
             position: relative;
             overflow: hidden;
         }
@@ -265,7 +264,7 @@
         .possession-timers {
             display: flex;
             justify-content: space-between;
-            margin-top: 15px;
+            margin-top: 10px;
         }
         
         .possession-timer {
@@ -286,12 +285,12 @@
         .possession-controls {
             display: flex;
             justify-content: center;
-            gap: 10px;
+            gap: 25px;
             margin-top: 15px;
         }
         
         .possession-btn {
-            padding: 8px 16px;
+            padding: 8px 100px;
             border-radius: 8px;
             font-weight: 500;
         }
@@ -308,10 +307,10 @@
         }
         
         .two-column-container {
-            display: flex;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
+			display: flex;
+			gap: 15px; /* Dikurangi dari 20px */
+			margin-bottom: 15px; /* Dikurangi dari 20px */
+		}
         
         .column {
             flex: 1;
@@ -598,6 +597,102 @@
                 flex-direction: column;
             }
         }
+		
+		/* Tambahkan media query khusus untuk Redmi Pad SE di akhir CSS Anda */
+		@media screen and (width: 1200px) and (height: 1920px) {
+			/* Mengatur tinggi maksimum untuk tab content */
+			.tab-content {
+				height: calc(100vh - 180px);
+				overflow: hidden;
+			}
+			
+			/* Mengatur tinggi untuk tab live */
+			#live {
+				height: 100%;
+				display: flex;
+				flex-direction: column;
+				overflow: hidden;
+			}
+			
+			/* Mengatur tinggi untuk kontainer dua kolom */
+			.two-column-container {
+				flex: 1;
+				height: 100%;
+				overflow: hidden;
+			}
+			
+			/* Mengatur tinggi untuk kolom */
+			.column {
+				display: flex;
+				flex-direction: column;
+				height: 100%;
+			}
+			
+			/* Mengatur tinggi untuk konten kolom */
+			.team-column-content {
+				flex: 1;
+				overflow-y: auto;
+				padding: 8px; /* Lebih kecil lagi untuk Redmi Pad SE */
+			}
+			
+			/* Mengurangi ukuran font dan padding untuk statistik */
+			.stat-counter {
+				margin-bottom: 8px; /* Dikurangi dari 15px */
+				padding: 6px; /* Dikurangi dari 10px */
+			}
+			
+			.stat-counter-label {
+				font-size: 0.9rem; /* Dikurangi dari default */
+			}
+			
+			.stat-counter-value {
+				font-size: 0.9rem; /* Dikurangi dari default */
+			}
+			
+			.btn-counter {
+				width: 32px; /* Dikurangi dari 36px */
+				height: 32px; /* Dikurangi dari 36px */
+			}
+			
+			/* Mengurangi ukuran skor */
+			.score-value {
+				font-size: 2.5rem; /* Dikurangi dari 3rem */
+			}
+			
+			/* Mengurangi padding untuk header tim */
+			.team-column-header {
+				padding: 8px 10px; /* Dikurangi dari 10px 15px */
+				font-size: 1.1rem; /* Dikurangi dari 1.2rem */
+			}
+			
+			/* Mengurangi margin untuk possession calculator */
+			.possession-calculator {
+				margin-bottom: 15px; /* Dikurangi dari 20px */
+				padding: 10px; /* Dikurangi dari 15px */
+			}
+			
+			/* Mengurangi ukuran font untuk possession value */
+			.possession-value {
+				font-size: 1.8rem; /* Dikurangi dari 2rem */
+			}
+			
+			/* Mengurangi margin untuk match timer */
+			.match-timer {
+				margin: 15px 0; /* Dikurangi dari 20px 0 */
+				padding: 15px; /* Dikurangi dari 20px */
+			}
+			
+			/* Mengurangi margin untuk tombol pertandingan selesai */
+			.match-finished-container {
+				margin-top: 15px; /* Dikurangi dari 30px */
+			}
+			
+			/* Mengurangi ukuran font untuk shot type buttons */
+			.shot-type-btn {
+				font-size: 0.65rem; /* Dikurangi dari 0.7rem */
+			}
+		}
+		
     </style>
 </head>
 <body>
@@ -797,14 +892,7 @@
                     <div class="column home-column">
                         <div class="team-column-header">TIM HOME</div>
                         <div class="team-column-content">
-                            <!-- Score Display -->
-                            <div class="score-display">
-                                <div class="score-controls">
-                                    <button class="btn btn-outline-danger btn-counter" id="homeScoreDown">-</button>
-                                    <span class="score-value" id="homeScoreValue">0</span>
-                                    <button class="btn btn-outline-success btn-counter" id="homeScoreUp">+</button>
-                                </div>
-                            </div>
+                            
                             
                             <!-- Ball Possession -->
                             <div class="stat-counter">
@@ -840,16 +928,7 @@
                                 </div>
                             </div>
                             
-                            <!-- Expected Goals (xG) -->
-                            <div class="stat-counter">
-                                <div class="stat-counter-label">Expected Goals (xG)</div>
-                                <div class="stat-counter-value xg-display" id="homeXGValue">0.0</div>
-                                <div class="shot-type-selector">
-                                    <button class="shot-type-btn active" data-team="home" data-type="bigchance">Big Chance</button>
-                                    <button class="shot-type-btn" data-team="home" data-type="goodchance">Good Chance</button>
-                                    <button class="shot-type-btn" data-team="home" data-type="normal">Normal</button>
-                                </div>
-                            </div>
+                            
                             
                             <!-- Total Passes -->
                             <div class="stat-counter">
@@ -871,11 +950,7 @@
                                 </div>
                             </div>
                             
-                            <!-- Pass Accuracy -->
-                            <div class="stat-counter">
-                                <div class="stat-counter-label">Pass Accuracy</div>
-                                <div class="stat-counter-value" id="homePassAccuracyValue">0%</div>
-                            </div>
+                            
                             
                             <!-- Crosses -->
                             <div class="stat-counter">
@@ -956,6 +1031,32 @@
                                     <button class="btn btn-outline-success btn-counter" data-stat="home" data-field="redCards" data-action="increase">+</button>
                                 </div>
                             </div>
+							
+							<!-- Expected Goals (xG) -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Expected Goals (xG)</div>
+                                <div class="stat-counter-value xg-display" id="homeXGValue">0.0</div>
+                                <div class="shot-type-selector">
+                                    <button class="shot-type-btn active" data-team="home" data-type="bigchance">Big Chance</button>
+                                    <button class="shot-type-btn" data-team="home" data-type="goodchance">Good Chance</button>
+                                    <button class="shot-type-btn" data-team="home" data-type="normal">Normal</button>
+                                </div>
+                            </div>
+							
+							<!-- Pass Accuracy -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Pass Accuracy</div>
+                                <div class="stat-counter-value" id="homePassAccuracyValue">0%</div>
+                            </div>
+							
+							<!-- Score Display -->
+                            <div class="score-display">
+                                <div class="score-controls">
+                                    <button class="btn btn-outline-danger btn-counter" id="homeScoreDown">-</button>
+                                    <span class="score-value" id="homeScoreValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" id="homeScoreUp">+</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     
@@ -963,14 +1064,7 @@
                     <div class="column away-column">
                         <div class="team-column-header">TIM AWAY</div>
                         <div class="team-column-content">
-                            <!-- Score Display -->
-                            <div class="score-display">
-                                <div class="score-controls">
-                                    <button class="btn btn-outline-danger btn-counter" id="awayScoreDown">-</button>
-                                    <span class="score-value" id="awayScoreValue">0</span>
-                                    <button class="btn btn-outline-success btn-counter" id="awayScoreUp">+</button>
-                                </div>
-                            </div>
+                            
                             
                             <!-- Ball Possession -->
                             <div class="stat-counter">
@@ -1006,16 +1100,7 @@
                                 </div>
                             </div>
                             
-                            <!-- Expected Goals (xG) -->
-                            <div class="stat-counter">
-                                <div class="stat-counter-label">Expected Goals (xG)</div>
-                                <div class="stat-counter-value xg-display" id="awayXGValue">0.0</div>
-                                <div class="shot-type-selector">
-                                    <button class="shot-type-btn active" data-team="away" data-type="bigchance">Big Chance</button>
-                                    <button class="shot-type-btn" data-team="away" data-type="goodchance">Good Chance</button>
-                                    <button class="shot-type-btn" data-team="away" data-type="normal">Normal</button>
-                                </div>
-                            </div>
+                            
                             
                             <!-- Total Passes -->
                             <div class="stat-counter">
@@ -1037,11 +1122,7 @@
                                 </div>
                             </div>
                             
-                            <!-- Pass Accuracy -->
-                            <div class="stat-counter">
-                                <div class="stat-counter-label">Pass Accuracy</div>
-                                <div class="stat-counter-value" id="awayPassAccuracyValue">0%</div>
-                            </div>
+                            
                             
                             <!-- Crosses -->
                             <div class="stat-counter">
@@ -1120,6 +1201,32 @@
                                     <button class="btn btn-outline-danger btn-counter" data-stat="away" data-field="redCards" data-action="decrease">-</button>
                                     <span class="stat-counter-value" id="awayRedCardsValue">0</span>
                                     <button class="btn btn-outline-success btn-counter" data-stat="away" data-field="redCards" data-action="increase">+</button>
+                                </div>
+                            </div>
+							
+							<!-- Expected Goals (xG) -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Expected Goals (xG)</div>
+                                <div class="stat-counter-value xg-display" id="awayXGValue">0.0</div>
+                                <div class="shot-type-selector">
+                                    <button class="shot-type-btn active" data-team="away" data-type="bigchance">Big Chance</button>
+                                    <button class="shot-type-btn" data-team="away" data-type="goodchance">Good Chance</button>
+                                    <button class="shot-type-btn" data-team="away" data-type="normal">Normal</button>
+                                </div>
+                            </div>
+							
+							<!-- Pass Accuracy -->
+                            <div class="stat-counter">
+                                <div class="stat-counter-label">Pass Accuracy</div>
+                                <div class="stat-counter-value" id="awayPassAccuracyValue">0%</div>
+                            </div>
+							
+							<!-- Score Display -->
+                            <div class="score-display">
+                                <div class="score-controls">
+                                    <button class="btn btn-outline-danger btn-counter" id="awayScoreDown">-</button>
+                                    <span class="score-value" id="awayScoreValue">0</span>
+                                    <button class="btn btn-outline-success btn-counter" id="awayScoreUp">+</button>
                                 </div>
                             </div>
                         </div>
